@@ -1,0 +1,161 @@
+<html>
+  <head>
+    <title>Random Quote</title>
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+			const quoteBox = {
+				width: 450,
+				backgroundColor: 'white',
+				padding: 20,
+				borderRadius : 5,
+				display: 'flex',
+				flexDirection : 'column',
+				alignItems: "space-between",
+				textAlign: "center"
+			};
+			
+			const container = {
+				display : "flex",
+				flexDirection : "row",
+				width: "100%",
+				minHeight : 75,
+				margin: "10px 0 10px 0",
+			};
+			
+			const JCstart = {
+				justifyContent : "start",
+			};
+			
+			const JCcenter = {
+				justifyContent : "center",
+			};
+			
+			const JCbetween = {
+				justifyContent : "space-between",
+			};
+			
+			const AIstart = {
+				alignItems: "start",
+			};
+			
+			const AIcenter = {
+				alignItems: "center",
+			};
+			
+			const AIend = {
+				alignItems: "end",
+			};
+			
+			const socialButton = {
+				all:'unset',
+				fontSize: 50,
+				margin: 5,
+			};
+			
+			const newQuoteButton = {
+				all : 'unset',
+				fontSize : 17,
+				padding: 15,
+				color : 'white',
+				backgroundColor : 'black'
+			};
+			
+			const author = {
+				alignSelf: "end",
+				fontSize : 17,
+			};
+			
+			const wrapper = {
+				display:'flex',
+				justifyContent:'center',
+				alignItems:'center',
+				height: '100%',
+				width: '100%',
+			};
+			
+			const getRandomColor = () => {
+				let code = '0123456789ABCDEF';
+				let newColor = '#';
+				for(let i = 0; i < 6; i++){
+					newColor += code[Math.floor(Math.random() * 16)]
+				};
+				return newColor;
+			};
+			
+     	class App extends React.Component{
+				constructor(props){
+					super(props);
+					this.state = {
+						color : getRandomColor(),
+						quote : '',
+						author : ''
+					}
+					this.newQuote = this.newQuote.bind(this);
+				}
+				
+				async componentDidMount () {
+					this.fetchData();
+				}
+				
+				async fetchData() {
+				try{
+					const res = await fetch('https://quotes.domiadi.com/api');
+					const data = await res.json();
+					this.setState({
+						quote: data.quote,
+						author: data.from
+					});
+				}catch(err){
+						console.error(err);
+					};
+				};
+
+				newQuote(){
+					this.setState((prevState) => ({
+						color : getRandomColor(),
+					}));
+					this.fetchData();
+				}
+				
+				render(){
+					return ( 
+						<div style={{...wrapper, backgroundColor: this.state.color}}>
+						<Modal color={this.state.color} quote={this.state.quote} author={this.state.author} newQuote={this.newQuote} 
+						tweet={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`"${this.state.quote}" - ${this.state.author}`)}`}/>
+						</div>	
+					);
+				}
+			}
+			
+			class Modal extends React.Component{
+				constructor(props){
+					super(props)
+				}
+				render(){
+					return(
+						<div id="quote-box" style={{...quoteBox, color : this.props.color}}>
+							<div style={{...container, ...JCcenter, ...AIstart}}>
+								<i className="fa fa-quote-left"></i>
+								<h1 id="text">{this.props.quote}</h1>
+							</div>
+							<h3 id="author" style={author}>-{this.props.author}</h3>
+							<div style={{...container, ...JCbetween, ...AIcenter}}>
+								<a id="tweet-quote"  style={socialButton} target="_top" href={this.props.tweet}><i className="fa-brands fa-square-twitter"></i></ a>
+								<button id="new-quote" style={{...newQuoteButton, backgroundColor : this.props.color}} onClick={this.props.newQuote}>New Quote</ button>
+							</div>
+						</div>
+					);
+				}
+			}
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App/>)
+    </script>
+  </body>
+</html>
